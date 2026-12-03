@@ -1,0 +1,44 @@
+{
+  "name": "orbit-insurance",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/with-db-env.mjs next dev",
+    "build": "prisma generate && next build",
+    "start": "node scripts/with-db-env.mjs next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:db": "node scripts/with-db-env.mjs --test vitest run --config vitest.db.config.mts",
+    "db:generate": "prisma generate",
+    "db:test:drift": "node scripts/with-db-env.mjs --test prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code",
+    "db:migrate:status": "node scripts/with-db-env.mjs prisma migrate status",
+    "db:migrate:deploy": "node scripts/with-db-env.mjs prisma migrate deploy",
+    "db:test:migrate": "node scripts/with-db-env.mjs --test prisma migrate deploy",
+    "staff:create": "node scripts/with-db-env.mjs tsx scripts/create-staff.ts",
+    "staff:create:test": "node scripts/with-db-env.mjs --test tsx scripts/create-staff.ts",
+    "jobs:run": "node scripts/with-db-env.mjs tsx scripts/run-jobs.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "^3.0.3",
+    "next": "^16.5.0",
+    "next-auth": "5.0.0-beta.32",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16.5.0",
+    "prisma": "6.19.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.22.0",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

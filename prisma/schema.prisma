@@ -1,0 +1,330 @@
+// Orbit DataWorks — Jason Wilcox Farmers Insurance Agency lead capture.
+// Apply migrations to the production server manually: see README "Database".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Product {
+  HOME_AUTO
+  AUTO
+  HOME
+  LIFE
+}
+
+enum CallbackWindow {
+  ASAP
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  QUOTED
+  BOUND
+  LOST
+  APPLICATION_SUBMITTED
+  POLICY_ISSUED
+}
+
+enum LeadEventType {
+  CREATED
+  STATUS_CHANGE
+  LIFE_MILESTONE
+  CALL_ATTEMPT
+  FIRST_CONTACT
+  CONSENT_REVOKED
+  AI_CALL
+  NOTE
+}
+
+enum CallOutcome {
+  NO_ANSWER
+  LEFT_VOICEMAIL
+  BUSY
+  WRONG_NUMBER
+  CONNECTED
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  DEAD
+}
+
+enum AiCallStatus {
+  SCHEDULED
+  DIALING
+  RECONCILING
+  CALL_CREATED
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  SKIPPED
+  CANCELLED
+  LEFT_FOR_AGENT
+}
+
+enum StaffRole {
+  ADMIN
+  AGENT
+}
+
+model Lead {
+  id            String @id @default(cuid())
+  /// Client-generated key per form instance; makes double-clicks and retries idempotent.
+  submissionKey String @unique @db.VarChar(64)
+  /// Opaque ID used as the Google Ads conversion transaction_id. Contains no PII.
+  conversionId  String @unique @db.VarChar(40)
+
+  fullName         String         @db.VarChar(120)
+  phoneE164        String         @db.VarChar(16)
+  email            String?        @db.VarChar(254)
+  zip              String         @db.Char(5)
+  product          Product
+  landingProduct   Product
+  alsoLifeInterest Boolean        @default(false)
+  callbackWindow   CallbackWindow
+  /// Applicant confirmed residence (life) or home/vehicle location (personal lines) is in Utah.
+  utahConfirmed    Boolean
+  /// Denormalized attribution source for fast filtering/grouping (e.g. google_ads, google_organic, direct).
+  source           String         @db.VarChar(64)
+
+  status           LeadStatus @default(NEW)
+  callAttemptCount Int        @default(0)
+  firstContactAt   DateTime?
+  qualifiedAt      DateTime?
+  quotedAt         DateTime?
+  boundAt          DateTime?
+  lostAt           DateTime?
+  /// Life milestones (life leads, or personal-lines leads that also asked about life).
+  applicationSubmittedAt DateTime?
+  policyIssuedAt         DateTime?
+
+  ipHash    String?  @db.Char(64)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attribution   LeadAttribution?
+  events        LeadEvent[]
+  callAttempts  CallAttempt[]
+  notifications NotificationJob[]
+  consent       CallConsent?
+  aiCalls       AiCallJob[]
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([product])
+  @@index([source, createdAt])
+  @@index([phoneE164, product, createdAt])
+  @@map("leads")
+}
+
+model LeadAttribution {
+  id           String    @id @default(cuid())
+  leadId       String    @unique
+  lead         Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  landingPath  String    @db.VarChar(255)
+  referrerHost String?   @db.VarChar(255)
+  utmSource    String?   @db.VarChar(255)
+  utmMedium    String?   @db.VarChar(255)
+  utmCampaign  String?   @db.VarChar(255)
+  utmTerm      String?   @db.VarChar(255)
+  utmContent   String?   @db.VarChar(255)
+  gclid        String?   @db.VarChar(255)
+  gbraid       String?   @db.VarChar(255)
+  wbraid       String?   @db.VarChar(255)
+  /// False when the browser signalled an opt-out (e.g. Global Privacy Control) so click IDs were not kept.
+  clickIdsPermitted Boolean @default(true)
+  firstSeenAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([gclid])
+  @@map("lead_attributions")
+}
+
+model LeadEvent {
+  id          String        @id @default(cuid())
+  leadId      String
+  lead        Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type        LeadEventType
+  fromStatus  LeadStatus?
+  toStatus    LeadStatus?
+  detail      String?       @db.VarChar(255)
+  staffUserId String?
+  staffUser   StaffUser?    @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("lead_events")
+}
+
+model CallAttempt {
+  id          String      @id @default(cuid())
+  leadId      String
+  lead        Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  outcome     CallOutcome
+  note        String?     @db.VarChar(500)
+  staffUserId String?
+  staffUser   StaffUser?  @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  attemptedAt DateTime    @default(now())
+
+  @@index([leadId, attemptedAt])
+  @@index([attemptedAt])
+  @@map("call_attempts")
+}
+
+model NotificationJob {
+  id                String    @id @default(cuid())
+  leadId            String
+  lead              Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  kind              String    @db.VarChar(40)
+  status            JobStatus @default(PENDING)
+  attempts          Int       @default(0)
+  maxAttempts       Int       @default(8)
+  nextAttemptAt     DateTime  @default(now())
+  lockedUntil       DateTime?
+  lastError         String?   @db.VarChar(500)
+  provider          String?   @db.VarChar(20)
+  providerMessageId String?   @db.VarChar(120)
+  sentAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([leadId])
+  @@map("notification_jobs")
+}
+
+/// Express consent to an automated (AI assistant) callback. Optional and separate from the quote request.
+model CallConsent {
+  id             String    @id @default(cuid())
+  leadId         String    @unique
+  lead           Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  consentText    String    @db.Text
+  consentVersion String    @db.VarChar(64)
+  phoneE164      String    @db.VarChar(16)
+  grantedAt      DateTime  @default(now())
+  revokedAt      DateTime?
+  revokedReason  String?   @db.VarChar(120)
+  ipHash         String?   @db.Char(64)
+
+  @@index([phoneE164])
+  @@map("call_consents")
+}
+
+/// Numbers that must never receive an automated call (opt-outs, staff do-not-call).
+model PhoneSuppression {
+  phoneE164   String   @id @db.VarChar(16)
+  reason      String   @db.VarChar(120)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@map("phone_suppressions")
+}
+
+model AiCallJob {
+  id                    String       @id @default(cuid())
+  leadId                String
+  lead                  Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  status                AiCallStatus @default(SCHEDULED)
+  scheduledFor          DateTime?
+  attempts              Int          @default(0)
+  lockedUntil           DateTime?
+  nextCheckAt           DateTime?
+  dialStartedAt         DateTime?
+  vapiCallId            String?      @unique @db.VarChar(64)
+  providerStatus        String?      @db.VarChar(40)
+  endedReason           String?      @db.VarChar(120)
+  outcome               String?      @db.VarChar(40)
+  confirmedCallbackText String?      @db.VarChar(200)
+  skipReason            String?      @db.VarChar(120)
+  lastError             String?      @db.VarChar(500)
+  endedAt               DateTime?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@index([status, scheduledFor])
+  @@index([status, nextCheckAt])
+  @@index([leadId])
+  @@map("ai_call_jobs")
+}
+
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String    @db.VarChar(20)
+  dedupeKey   String    @unique @db.VarChar(64)
+  type        String    @db.VarChar(64)
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+
+  @@map("webhook_events")
+}
+
+model StaffUser {
+  id           String    @id @default(cuid())
+  email        String    @unique @db.VarChar(254)
+  name         String    @db.VarChar(120)
+  passwordHash String    @db.VarChar(100)
+  role         StaffRole @default(AGENT)
+  active       Boolean   @default(true)
+  lastSignInAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  events       LeadEvent[]
+  callAttempts CallAttempt[]
+
+  @@map("staff_users")
+}
+
+model CampaignSpend {
+  id          String   @id @default(cuid())
+  source      String   @db.VarChar(64)
+  periodStart DateTime @db.Date
+  periodEnd   DateTime @db.Date
+  amountCents Int
+  note        String?  @db.VarChar(255)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([periodStart, periodEnd])
+  @@map("campaign_spend")
+}
+
+/// Aggregate-only baseline (e.g. GiveawayPad). No contact records are imported or dialed.
+model GiveawayBaseline {
+  id          String   @id @default(cuid())
+  label       String   @db.VarChar(80)
+  periodStart DateTime @db.Date
+  periodEnd   DateTime @db.Date
+  requests    Int
+  contacted   Int
+  quoted      Int
+  bound       Int
+  costCents   Int?
+  note        String?  @db.VarChar(255)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@map("giveaway_baselines")
+}
+
+model RateLimitBucket {
+  key       String   @id @db.VarChar(128)
+  count     Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+}

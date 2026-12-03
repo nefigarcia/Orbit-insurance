@@ -1,0 +1,7 @@
+{
+  "crons": [{ "path": "/api/jobs/run", "schedule": "*/5 * * * *" }],
+  "functions": {
+    "app/api/jobs/run/route.ts": { "maxDuration": 60 },
+    "app/api/webhooks/vapi/route.ts": { "maxDuration": 30 }
+  }
+}

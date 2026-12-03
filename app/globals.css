@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Brand tokens. Swap these for agency-approved values; no Farmers trademarks are embedded here. */
+@theme {
+  --color-brand: #0b3a6e;
+  --color-brand-dark: #072a52;
+  --color-brand-50: #eef4fb;
+  --color-accent: #b3261e;
+  --color-accent-dark: #8c1d17;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --spacing-13: 3.25rem;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #f6f8fb;
+  color: #0f172a;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+}
+.skip-link:focus {
+  left: 0.5rem;
+  z-index: 50;
+  background: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  outline: 3px solid var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
