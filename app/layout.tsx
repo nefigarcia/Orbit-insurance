@@ -3,6 +3,7 @@ import "./globals.css";
 import { getAgencyConfig } from "@/lib/config";
 import { GoogleAdsTag } from "@/components/google-ads-tag";
 import { AttributionCapture } from "@/components/attribution-capture";
+import { Analytics } from "@vercel/analytics/next";
 
 export function generateMetadata(): Metadata {
   const agency = getAgencyConfig();
@@ -22,13 +23,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <GoogleAdsTag />
+      </head>
       <body className="min-h-screen font-sans antialiased">
         <a href="#main" className="skip-link">
           Skip to content
         </a>
         {children}
         <AttributionCapture />
-        <GoogleAdsTag />
+        <Analytics />
       </body>
     </html>
   );

@@ -138,7 +138,12 @@ access immediately because every request re-checks the account.
   the browser sends Global Privacy Control (`NEXT_PUBLIC_HONOR_GPC`), or when `NEXT_PUBLIC_STORE_CLICK_IDS=false`.
 - **Source key:** `google_ads` (click ID, or `utm_source=google` + paid medium), `<utm_source>`, `google_organic`,
   `other_search`, `referral`, or `direct`.
-- **Conversion:** set `NEXT_PUBLIC_GOOGLE_ADS_ID` (AW-…) and `NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL`. After a *new* lead is
+- **Google tag:** set `NEXT_PUBLIC_GOOGLE_TAG_ID` to the tag ID from Google Ads' setup screen (e.g. `GTM-…`). The app
+  injects Google's snippet on every page (one tag per page). Consent defaults are set first: ad user data and
+  personalization denied, and ad storage denied for Global Privacy Control browsers. Keep *enhanced conversions* off
+  for this tag in Google Ads, since the form's personal data must not be sent to Google.
+- **Conversion:** set `NEXT_PUBLIC_GOOGLE_ADS_ID` (AW-…) and `NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL` from the
+  conversion action's event snippet (`send_to: 'AW-…/label'`). After a *new* lead is
   saved, the browser fires `conversion` with `transaction_id` = the lead's opaque `conversionId`, with no PII. Duplicates
   receive no transaction ID. Reloads show the empty form, because the confirmation lives in component state rather than a URL. Sent IDs are also
   remembered in `localStorage`. Google Ads dedupes on `transaction_id` too. Enhanced conversions are off.
