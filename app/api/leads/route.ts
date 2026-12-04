@@ -3,7 +3,7 @@ import { prepareLead, saveLead, type SubmitResult } from "@/lib/leads";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { clientIp, hashIp } from "@/lib/security";
 import { processNotificationJob } from "@/lib/notifications";
-import { processDueAiCalls } from "@/lib/ai-calls";
+import { runDueJobs } from "@/lib/jobs";
 import { log, safeErrorMessage } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +58,8 @@ export async function POST(req: NextRequest) {
           after(async () => {
             try {
               await processNotificationJob(jobId);
-              await processDueAiCalls();
+              // Also retries any earlier failed alerts and due AI calls (helps on plans with infrequent cron).
+              await runDueJobs();
             } catch (err) {
               log.error("lead.after_jobs_error", { leadId: result.leadId, error: safeErrorMessage(err) });
             }

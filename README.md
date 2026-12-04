@@ -93,9 +93,16 @@ access immediately because every request re-checks the account.
 1. Import the repo into Vercel (Next.js preset). The build command is `npm run build` (runs `prisma generate`).
 2. Add every variable from `.env.example` under Project → Settings → Environment Variables. Set `APP_URL` to the production URL,
    `NOTIFY_PROVIDER=resend`, and long random values for `AUTH_SECRET`, `APP_SECRET`, `CRON_SECRET`.
-3. `vercel.json` schedules `/api/jobs/run` every 5 minutes (retries alerts and runs AI-call jobs). Vercel sends
-   `Authorization: Bearer $CRON_SECRET` automatically. Sub-daily crons need a Vercel **Pro** plan, which commercial use
-   requires anyway. Jobs are also attempted right after each submission and whenever staff open the queue.
+3. Background jobs (`/api/jobs/run`: retries failed alerts and runs scheduled AI calls) are triggered by:
+   - **every lead submission:** the new lead's alert is sent right away, and earlier due jobs are retried;
+   - **staff opening the lead queue**;
+   - **Vercel Cron, once a day** (`vercel.json`, 14:00 UTC). Hobby plans only allow daily crons. Vercel sends
+     `Authorization: Bearer $CRON_SECRET` automatically;
+   - **GitHub Actions every ~5 minutes** (`.github/workflows/run-jobs.yml`). Add repo secrets `APP_URL` and `CRON_SECRET`.
+     Any external scheduler (e.g. cron-job.org) calling `GET /api/jobs/run` with the same Bearer header works too.
+
+   On Vercel Pro you can instead set the `vercel.json` schedule to `*/5 * * * *` and skip the GitHub workflow.
+   Note that Vercel's Hobby plan terms cover non-commercial use only.
 4. Apply migrations to production manually (above), then create staff accounts.
 5. Public pages are static: **redeploy after changing any `AGENCY_*`, `NEXT_PUBLIC_*`, or `VAPI_CONSENT_*` value.**
 
