@@ -4,6 +4,8 @@ import { getAgencyConfig } from "@/lib/config";
 import { GoogleAdsTag } from "@/components/google-ads-tag";
 import { AttributionCapture } from "@/components/attribution-capture";
 import { Analytics } from "@vercel/analytics/next";
+import { Suspense } from "react";
+import { MetaPixel } from "@/components/meta-pixel";
 
 export function generateMetadata(): Metadata {
   const agency = getAgencyConfig();
@@ -32,6 +34,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         {children}
         <AttributionCapture />
+        {/* useSearchParams inside MetaPixel needs a Suspense boundary so pages stay prerendered. */}
+        <Suspense fallback={null}>
+          <MetaPixel />
+        </Suspense>
         <Analytics />
       </body>
     </html>

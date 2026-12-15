@@ -19,6 +19,8 @@ export interface StoredAttribution {
   wbraid?: string;
   clickIdsPermitted: boolean;
   firstSeenAt: string;
+  /** Landed from a Meta ad click (fbclid present). */
+  metaClick?: boolean;
 }
 
 /** Honors Global Privacy Control unless explicitly disabled. */
@@ -59,7 +61,8 @@ const camel: Record<(typeof PARAMS)[number], keyof StoredAttribution> = {
 export function captureAttribution(): StoredAttribution {
   const url = new URL(window.location.href);
   const existing = read();
-  const hasCampaign = PARAMS.some((p) => url.searchParams.get(p));
+  const metaClick = !!url.searchParams.get("fbclid");
+  const hasCampaign = metaClick || PARAMS.some((p) => url.searchParams.get(p));
   // A new campaign click replaces earlier attribution; plain navigation keeps it.
   if (existing && !hasCampaign) return existing;
 
@@ -76,6 +79,7 @@ export function captureAttribution(): StoredAttribution {
     referrerHost,
     clickIdsPermitted: permitted,
     firstSeenAt: new Date().toISOString(),
+    ...(metaClick ? { metaClick: true } : {}), // presence only; the fbclid value is never kept
   };
   for (const p of PARAMS) {
     const v = url.searchParams.get(p);

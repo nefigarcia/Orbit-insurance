@@ -179,6 +179,12 @@ describe("attribution", () => {
     expect(a.gclid).toBeNull();
     expect(deriveSource(a)).toBe("google_ads");
   });
+  it("derives meta_ads from an fbclid click or paid Meta UTMs", () => {
+    expect(deriveSource(sanitizeAttribution({}), true)).toBe("meta_ads");
+    expect(deriveSource(sanitizeAttribution({ utmSource: "facebook", utmMedium: "paid_social" }))).toBe("meta_ads");
+    expect(deriveSource(sanitizeAttribution({ utmSource: "instagram", utmMedium: "cpc" }))).toBe("meta_ads");
+    expect(deriveSource(sanitizeAttribution({ utmSource: "facebook", utmMedium: "social" }))).toBe("facebook");
+  });
   it("derives organic and direct", () => {
     expect(deriveSource(sanitizeAttribution({ referrerHost: "www.google.com" }))).toBe("google_organic");
     expect(deriveSource(sanitizeAttribution({}))).toBe("direct");

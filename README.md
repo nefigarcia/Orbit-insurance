@@ -147,6 +147,13 @@ access immediately because every request re-checks the account.
   saved, the browser fires `conversion` with `transaction_id` = the lead's opaque `conversionId`, with no PII. Duplicates
   receive no transaction ID. Reloads show the empty form, because the confirmation lives in component state rather than a URL. Sent IDs are also
   remembered in `localStorage`. Google Ads dedupes on `transaction_id` too. Enhanced conversions are off.
+- **Meta Pixel:** set `NEXT_PUBLIC_META_PIXEL_ID`. The pixel loads on public pages only (never `/dashboard`, `/staff`, `/api`)
+  and is skipped for browsers sending Global Privacy Control. It's initialized without user data and with
+  `autoConfig` off. After a *new* lead, it fires a standard `Lead` event whose `eventID` is the same opaque `conversionId`
+  (ready for Conversions API deduplication later). No product, form answers, or contact details are sent, and duplicates
+  never fire. In Events Manager, keep **Automatic advanced matching off**. Visits with `fbclid`, or `utm_source`
+  facebook/instagram/meta with a paid medium (e.g. `paid_social`), are reported as source `meta_ads`. Only the fact that an
+  `fbclid` was present is used; its value isn't stored.
 - **Future Data Manager / offline conversions:** each lead stores `gclid`/`gbraid`/`wbraid`, the `conversionId`, source,
   and milestone timestamps (`firstContactAt`, `quotedAt`, `boundAt`, `applicationSubmittedAt`, `policyIssuedAt`). That's
   enough to upload qualified/quoted/bound conversions later. Nothing is uploaded in this release.

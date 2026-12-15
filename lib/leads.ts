@@ -77,7 +77,7 @@ export async function saveLead(input: LeadInput, ctx: { ipHash: string | null; n
   const phoneE164 = normalizeUsPhone(input.phone)!;
   const email = input.email ? input.email.toLowerCase() : null;
   const attribution = sanitizeAttribution(input.attribution);
-  const source = deriveSource(attribution);
+  const source = deriveSource(attribution, input.attribution?.metaClick === true);
   const alsoLifeInterest = offersLifeAddOn(input.product) && input.alsoLifeInterest;
 
   const asDuplicate = async (leadId: string): Promise<SubmitResult> => {

@@ -5,7 +5,7 @@ import type { PublicAgencyConfig } from "@/lib/config";
 import { PRODUCT_LABELS, offersLifeAddOn, type ProductCode } from "@/lib/products";
 import { utahQuestion, zipLabel } from "@/lib/utah";
 import { getAttribution } from "@/lib/attribution-client";
-import { fireQuoteConversion } from "@/lib/conversion-client";
+import { fireLeadConversions } from "@/lib/conversion-client";
 import { CallAgencyButton } from "./call-agency-button";
 
 interface Props {
@@ -139,7 +139,7 @@ export function QuoteForm({ landingProduct, cta, formTitle, agency, aiConsent }:
           conversion?: { transactionId: string } | null;
         };
         if (res.ok && data.ok) {
-          if (data.conversion?.transactionId) fireQuoteConversion(data.conversion.transactionId);
+          if (data.conversion?.transactionId) fireLeadConversions(data.conversion.transactionId);
           setConfirmation({
             reference: data.reference ?? null,
             callbackWindowLabel: data.callbackWindowLabel ?? null,

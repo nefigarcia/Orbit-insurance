@@ -66,13 +66,19 @@ export function sanitizeAttribution(input: AttributionInput | null | undefined):
   };
 }
 
-/** Maps attribution to a reporting source key. */
-export function deriveSource(a: CleanAttribution): string {
+const META_SOURCES = ["facebook", "fb", "instagram", "ig", "meta"];
+
+/**
+ * Maps attribution to a reporting source key.
+ * `metaClick` = the landing URL carried Meta's fbclid (used only for this, never stored).
+ */
+export function deriveSource(a: CleanAttribution, metaClick = false): string {
   const medium = a.utmMedium?.toLowerCase() ?? "";
   const utmSource = a.utmSource?.toLowerCase().replace(/[^a-z0-9_.-]/g, "_").slice(0, 64) ?? "";
-  const paid = ["cpc", "ppc", "paid", "paidsearch", "paid_search", "sem"].includes(medium);
+  const paid = ["cpc", "ppc", "paid", "paidsearch", "paid_search", "sem", "paid_social", "paidsocial", "social_paid"].includes(medium);
   if (a.gclid || a.gbraid || a.wbraid) return "google_ads";
   if (utmSource === "google" && paid) return "google_ads";
+  if (metaClick || (META_SOURCES.includes(utmSource) && paid)) return "meta_ads";
   if (utmSource) return paid ? `${utmSource}_paid` : utmSource;
   const ref = a.referrerHost ?? "";
   if (/(^|\.)google\./.test(ref)) return "google_organic";

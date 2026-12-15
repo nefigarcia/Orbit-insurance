@@ -18,6 +18,7 @@ export const attributionInputSchema = z
     gbraid: attrString,
     wbraid: attrString,
     clickIdsPermitted: z.boolean().optional(),
+    metaClick: z.boolean().optional(),
     firstSeenAt: z.string().max(40).optional().nullable(),
   })
   .partial();
