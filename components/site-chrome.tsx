@@ -58,6 +58,7 @@ export function SiteFooter({ agency }: { agency: AgencyConfig }) {
               <li><Link className="hover:underline" href="/quote/auto">Auto</Link></li>
               <li><Link className="hover:underline" href="/quote/home">Homeowners</Link></li>
               <li><Link className="hover:underline" href="/quote/life">Life</Link></li>
+              <li><Link className="hover:underline" href="/quote/business">Business</Link></li>
               <li><a className="hover:underline" href={agency.privacyUrl}>Privacy notice</a></li>
             </ul>
           </nav>

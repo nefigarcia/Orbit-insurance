@@ -9,8 +9,8 @@ export function generateMetadata(): Metadata {
   const agency = getAgencyConfig();
   return {
     metadataBase: new URL(agency.siteUrl),
-    title: { default: `${agency.name} | Farmers Insurance in Utah`, template: `%s | ${agency.name}` },
-    description: `Request a home, auto, or life insurance quote from ${agency.agentName}, a local Farmers Insurance agent serving Utah.`,
+    title: { default: `${agency.name} | Utah`, template: `%s | ${agency.name}` },
+    description: `Request a home, auto, life, or business insurance quote from ${agency.agentName}, a local Farmers Insurance agent serving Utah.`,
   };
 }
 

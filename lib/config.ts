@@ -70,9 +70,9 @@ export function getAgencyConfig(): AgencyConfig {
   const officeHoursSpec = env("AGENCY_OFFICE_HOURS") ?? "mon-fri 09:00-17:00";
   const phoneE164 = env("AGENCY_PHONE") ? normalizeUsPhone(env("AGENCY_PHONE")!) : null;
   return {
-    name: env("AGENCY_NAME") ?? "Jason Wilcox Agency",
-    agentName: env("AGENCY_AGENT_NAME") ?? "Jason Wilcox",
-    brandLine: env("AGENCY_BRAND_LINE") ?? "Farmers Insurance® Agent · Utah",
+    name: env("AGENCY_NAME") ?? "Jace Wilcox Farmers Insurance Agency",
+    agentName: env("AGENCY_AGENT_NAME") ?? "Jace Wilcox",
+    brandLine: env("AGENCY_BRAND_LINE") ?? "Home · Auto · Life · Business · Utah",
     phoneE164,
     phoneDisplay: phoneE164 ? formatUsPhone(phoneE164) : null,
     address: env("AGENCY_ADDRESS") ?? null,

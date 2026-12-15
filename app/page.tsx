@@ -9,6 +9,7 @@ const CARD_COPY: Record<string, string> = {
   auto: "Review liability limits, deductibles, and price on your vehicles with a local agent.",
   home: "Review dwelling coverage, liability, and deductibles for your Utah home.",
   life: "Talk through coverage options for your family with a licensed agent.",
+  business: "Review liability, property, and commercial auto coverage for your Utah business.",
 };
 
 export default function HomePage() {
@@ -24,7 +25,8 @@ export default function HomePage() {
               Insurance help from a Utah agent you can actually call
             </h1>
             <p className="mt-4 max-w-2xl text-lg text-blue-50">
-              {agency.agentName} and team help Utah households compare Farmers home, auto, and life insurance options.
+              {agency.agentName} and team help Utah families and businesses compare Farmers home, auto, life, and business
+              insurance options.
               Choose what you’d like a quote on, and we’ll call you at a time that works for you.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -48,7 +50,7 @@ export default function HomePage() {
           <h2 id="choose" className="text-2xl font-bold text-brand-dark">
             What would you like a quote on?
           </h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {QUOTE_SLUGS.map((slug) => {
               const p = PRODUCT_PAGES[slug];
               return (

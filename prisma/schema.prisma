@@ -1,4 +1,4 @@
-// Orbit DataWorks — Jason Wilcox Farmers Insurance Agency lead capture.
+// Orbit DataWorks — Jace Wilcox Farmers Insurance Agency lead capture.
 // Apply migrations to the production server manually: see README "Database".
 
 generator client {
@@ -15,6 +15,7 @@ enum Product {
   AUTO
   HOME
   LIFE
+  BUSINESS
 }
 
 enum CallbackWindow {

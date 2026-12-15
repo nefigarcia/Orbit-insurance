@@ -11,7 +11,7 @@ import { verifyVapiRequest } from "@/lib/vapi";
 import { webhookDedupeKey } from "@/lib/ai-calls";
 import { prepareLead } from "@/lib/leads";
 import { issueFormToken, checkFormToken } from "@/lib/security";
-import { PRODUCT_PAGES, QUOTE_SLUGS } from "@/lib/products";
+import { PRODUCT_PAGES, QUOTE_SLUGS, offersLifeAddOn } from "@/lib/products";
 
 describe("database URL normalization", () => {
   it("encodes an unencoded @ in the password", () => {
@@ -96,6 +96,15 @@ describe("prepareLead (validation without database)", () => {
   it("rejects out-of-state ZIP with a clear message", () => {
     const r = prepareLead({ ...base(), zip: "83702" });
     expect(r.kind).toBe("ineligible");
+  });
+  it("validates business requests by the business location", () => {
+    expect(prepareLead({ ...base(), product: "BUSINESS", landingProduct: "BUSINESS" }).kind).toBe("ready");
+    const r = prepareLead({ ...base(), product: "BUSINESS", landingProduct: "BUSINESS", zip: "89101" });
+    expect(r).toMatchObject({ kind: "ineligible" });
+    if (r.kind === "ineligible") expect(r.message).toMatch(/businesses located in Utah/);
+  });
+  it("offers the life add-on only on home and auto flows", () => {
+    expect(["HOME_AUTO", "AUTO", "HOME", "LIFE", "BUSINESS"].map((p) => offersLifeAddOn(p as never))).toEqual([true, true, true, false, false]);
   });
   it("rejects unconfirmed Utah location even with a Utah ZIP", () => {
     expect(prepareLead({ ...base(), utahConfirmed: false }).kind).toBe("ineligible");

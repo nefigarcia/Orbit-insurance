@@ -51,12 +51,13 @@ const flows = {
   "/quote/auto": "Get a Farmers Auto Quote from a Local Utah Agent",
   "/quote/home": "Get a Farmers Homeowners Quote from a Local Utah Agent",
   "/quote/life": "Talk With a Local Agent About Life Insurance for Your Family",
+  "/quote/business": "Get a Farmers Business Insurance Quote from a Local Utah Agent",
 };
 
 const home = await get("/");
 const homeHtml = await home.text();
 check("GET / is 200", home.status === 200);
-check("landing page links to all four flows", Object.keys(flows).every((p) => homeHtml.includes(`href="${p}"`)));
+check("landing page links to all five flows", Object.keys(flows).every((p) => homeHtml.includes(`href="${p}"`)));
 
 for (const [path, headline] of Object.entries(flows)) {
   const r = await get(path);

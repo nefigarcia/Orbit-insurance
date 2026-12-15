@@ -17,6 +17,8 @@ export function utahQuestion(product: ProductCode): string {
       return "The home I want to insure is in Utah.";
     case "HOME_AUTO":
       return "The home and vehicle I want to insure are in Utah.";
+    case "BUSINESS":
+      return "The business I want to insure is located in Utah.";
   }
 }
 
@@ -30,12 +32,17 @@ export function zipLabel(product: ProductCode): string {
       return "ZIP code of the home";
     case "HOME_AUTO":
       return "ZIP code of the home";
+    case "BUSINESS":
+      return "ZIP code of the business location";
   }
 }
 
 export function outOfStateMessage(product: ProductCode): string {
   if (product === "LIFE") {
     return "Our office can only help Utah residents with life insurance. Farmers has agents in other states. Please contact a local Farmers agent where you live.";
+  }
+  if (product === "BUSINESS") {
+    return "Our office can only quote businesses located in Utah. Please contact a local Farmers agent in the state where your business is located.";
   }
   return "Our office can only quote homes and vehicles located in Utah. Please contact a local Farmers agent in the state where the home or vehicle is located.";
 }

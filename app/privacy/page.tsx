@@ -20,9 +20,9 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold text-slate-900">What we collect</h2>
           <p>
             Your name, phone number, optional email address, ZIP code, the coverage you’re interested in, your preferred
-            callback time, and your confirmation that the home, vehicle, or (for life insurance) your residence is in Utah. We
-            also record how you found us, such as the advertising campaign or search engine. We don’t collect Social Security
-            numbers, dates of birth, license numbers, VINs, health information, or payment details on this site.
+            callback time, and your confirmation that the home, vehicle, business, or (for life insurance) your residence is in
+            Utah. We also record how you found us, such as the advertising campaign or search engine. We don’t collect Social
+            Security numbers, tax IDs, dates of birth, license numbers, VINs, health information, or payment details on this site.
           </p>
           <h2 className="text-xl font-semibold text-slate-900">How we use it</h2>
           <p>

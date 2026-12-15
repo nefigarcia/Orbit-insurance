@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db";
 import { submitLead } from "@/lib/leads";
 import { hitRateLimit } from "@/lib/rate-limit";
-import { QUOTE_SLUGS, PRODUCT_PAGES } from "@/lib/products";
+import { QUOTE_SLUGS, PRODUCT_PAGES, offersLifeAddOn } from "@/lib/products";
 import { leadPayload, resetDatabase, syntheticPhone } from "./helpers";
 
 beforeAll(resetDatabase);
@@ -11,7 +11,7 @@ describe("public quote flows (synthetic leads)", () => {
   it.each(QUOTE_SLUGS)("saves lead, attribution, history, and notification job atomically: %s", async (slug) => {
     const product = PRODUCT_PAGES[slug].product;
     const r = await submitLead(
-      leadPayload({ product, landingProduct: product, alsoLifeInterest: product !== "LIFE", callbackWindow: "MORNING" }),
+      leadPayload({ product, landingProduct: product, alsoLifeInterest: offersLifeAddOn(product), callbackWindow: "MORNING" }),
       { ipHash: null }
     );
     expect(r.kind).toBe("created");
@@ -23,7 +23,7 @@ describe("public quote flows (synthetic leads)", () => {
       include: { attribution: true, events: true, notifications: true },
     });
     expect(lead.product).toBe(product);
-    expect(lead.alsoLifeInterest).toBe(product !== "LIFE");
+    expect(lead.alsoLifeInterest).toBe(offersLifeAddOn(product));
     expect(lead.phoneE164).toMatch(/^\+1801555\d{4}$/);
     expect(lead.source).toBe("google_ads");
     expect(lead.attribution?.gclid).toBe("EAIaIQobChMI_synthetic_click");

@@ -24,7 +24,7 @@ interface Confirmation {
   callbackWindowLabel: string | null;
 }
 
-const PRODUCT_ORDER: ProductCode[] = ["HOME_AUTO", "AUTO", "HOME", "LIFE"];
+const PRODUCT_ORDER: ProductCode[] = ["HOME_AUTO", "AUTO", "HOME", "LIFE", "BUSINESS"];
 
 function newKey(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -246,7 +246,7 @@ export function QuoteForm({ landingProduct, cta, formTitle, agency, aiConsent }:
           {PRODUCT_ORDER.map((p) => (
             <label
               key={p}
-              className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium ${
+              className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium odd:last:col-span-2 ${
                 product === p ? "border-brand bg-brand-50 text-brand-dark" : "border-slate-300 text-slate-800"
               }`}
             >
@@ -366,7 +366,7 @@ export function QuoteForm({ landingProduct, cta, formTitle, agency, aiConsent }:
         <a href={agency.privacyUrl} className="font-medium text-brand underline underline-offset-2">
           Privacy notice
         </a>
-        . Please don’t enter Social Security numbers, birth dates, license numbers, VINs, health information, or payment
+        . Please don’t enter Social Security numbers, tax IDs, birth dates, license numbers, VINs, health information, or payment
         details. Your agent will collect what’s needed directly.
       </p>
 

@@ -1,6 +1,6 @@
-# Jason Wilcox Farmers Insurance Agency — Quote Lead Capture
+# Jace Wilcox Farmers Insurance Agency — Quote Lead Capture
 
-Built by Orbit DataWorks for Trent and the Jason Wilcox Agency (Utah). Turns Google Search traffic into home, auto, and life
+Built by Orbit DataWorks for Trent and the Jace Wilcox Farmers Insurance Agency (Utah). Turns Google Search traffic into home, auto, life, and business
 insurance inquiries and measures how many become quotes and policies.
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Prisma 6 + MySQL · Auth.js (credentials, staff-only) · Vitest
@@ -10,7 +10,7 @@ insurance inquiries and measures how many become quotes and policies.
 | Route | Purpose |
 | --- | --- |
 | `/` | Agency landing page linking to the quote flows |
-| `/quote/home-auto` · `/quote/auto` · `/quote/home` · `/quote/life` | Campaign destinations (one shared page + form; statically rendered) |
+| `/quote/home-auto` · `/quote/auto` · `/quote/home` · `/quote/life` · `/quote/business` | Campaign destinations (one shared page + form; statically rendered) |
 | `/privacy` | Default privacy notice (replace text or set `AGENCY_PRIVACY_URL`) |
 | `/staff/sign-in` | Staff sign-in (no public registration) |
 | `/dashboard` | Lead queue: filters by source/product/status/date; Home & Auto listed first |
@@ -46,7 +46,7 @@ node scripts/smoke.mjs http://localhost:3000    # HTTP smoke checks against a ru
 The connection is read from `DATABASE_URL`, or from `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME`
 when `DATABASE_URL` is empty. Credentials are encoded on the server; they're never sent to the browser or logged.
 
-Migrations live in `prisma/migrations/`. The initial migration (`*_init`) creates these tables: `leads`, `lead_attributions`, `lead_events`,
+Migrations live in `prisma/migrations/`: `*_init` creates the tables below, and `*_add_business_product` adds the `BUSINESS` product value (no data changes). The initial migration creates these tables: `leads`, `lead_attributions`, `lead_events`,
 `call_attempts`, `notification_jobs`, `call_consents`, `phone_suppressions`, `ai_call_jobs`, `webhook_events`,
 `staff_users`, `campaign_spend`, `giveaway_baselines`, `rate_limit_buckets`.
 
@@ -109,9 +109,9 @@ access immediately because every request re-checks the account.
 ## Lead handling
 
 - **Fields:** name, phone, optional email, ZIP, coverage (preselected by page, changeable), callback window, Utah
-  confirmation, optional “also discuss life” (home/auto flows). The form tells visitors not to enter SSNs, DOBs, license
+  confirmation, optional “also discuss life” (home and auto flows only). The form tells visitors not to enter SSNs, DOBs, license
   numbers, VINs, health information, or payment details, and has no fields for them.
-- **Utah eligibility** (server-side): the visitor must confirm the home/vehicle (personal lines) or their residence (life)
+- **Utah eligibility** (server-side): the visitor must confirm the home/vehicle (personal lines), the business location (business), or their residence (life)
   is in Utah, and the ZIP must be a Utah ZIP (84001–84791). Phone area codes and ad targeting are never used to decide eligibility.
 - **Spam:** honeypot field, signed form token with a minimum fill time, MySQL-backed rate limiting per IP.
 - **Idempotency:** each form instance sends a `submissionKey`. Double-clicks and network retries return the same lead

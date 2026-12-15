@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { prisma, isUniqueViolation } from "./db";
 import { leadInputSchema, fieldErrors, type LeadInput } from "./validation";
 import { checkUtahEligibility } from "./utah";
+import { offersLifeAddOn } from "./products";
 import { normalizeUsPhone } from "./phone";
 import { sanitizeAttribution, deriveSource } from "./attribution";
 import { checkFormToken } from "./security";
@@ -77,7 +78,7 @@ export async function saveLead(input: LeadInput, ctx: { ipHash: string | null; n
   const email = input.email ? input.email.toLowerCase() : null;
   const attribution = sanitizeAttribution(input.attribution);
   const source = deriveSource(attribution);
-  const alsoLifeInterest = input.product !== "LIFE" && input.alsoLifeInterest;
+  const alsoLifeInterest = offersLifeAddOn(input.product) && input.alsoLifeInterest;
 
   const asDuplicate = async (leadId: string): Promise<SubmitResult> => {
     const lead = await prisma.lead.findUniqueOrThrow({

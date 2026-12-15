@@ -1,10 +1,10 @@
 // Product definitions and campaign-page copy. Copy avoids guaranteed savings, discount figures,
 // testimonials, and any suggestion that the form returns a price or starts coverage.
 
-export const PRODUCT_CODES = ["HOME_AUTO", "AUTO", "HOME", "LIFE"] as const;
+export const PRODUCT_CODES = ["HOME_AUTO", "AUTO", "HOME", "LIFE", "BUSINESS"] as const;
 export type ProductCode = (typeof PRODUCT_CODES)[number];
 
-export const QUOTE_SLUGS = ["home-auto", "auto", "home", "life"] as const;
+export const QUOTE_SLUGS = ["home-auto", "auto", "home", "life", "business"] as const;
 export type QuoteSlug = (typeof QUOTE_SLUGS)[number];
 
 export interface ProductPage {
@@ -27,6 +27,7 @@ export const PRODUCT_LABELS: Record<ProductCode, string> = {
   AUTO: "Auto",
   HOME: "Homeowners",
   LIFE: "Life",
+  BUSINESS: "Business",
 };
 
 export const PRODUCT_PAGES: Record<QuoteSlug, ProductPage> = {
@@ -110,6 +111,26 @@ export const PRODUCT_PAGES: Record<QuoteSlug, ProductPage> = {
     ],
     note: "This form doesn’t ask health questions or start an application.",
   },
+  business: {
+    slug: "business",
+    product: "BUSINESS",
+    label: "Business",
+    shortLabel: "Business",
+    metaTitle: "Business Insurance Quote",
+    metaDescription:
+      "Request a Farmers business insurance quote from a local Utah agent and review your coverage options together.",
+    headline: "Get a Farmers Business Insurance Quote from a Local Utah Agent",
+    description:
+      "Tell us the best time to reach you. A licensed agent will learn about your business, review your current coverage with you, such as liability, property, and commercial auto, and prepare a Farmers quote to compare.",
+    cta: "Request My Business Quote",
+    formTitle: "Request a business insurance quote",
+    nextSteps: [
+      "Send your request. It takes about a minute.",
+      "A licensed agent from our Utah office calls you during the window you choose.",
+      "We talk through your operations and current policies, then review your quote with you.",
+    ],
+    note: "Tax IDs, payroll figures, loss runs, and current policy documents are collected later by your agent, not on this form.",
+  },
 };
 
 export function pageForSlug(slug: string): ProductPage | null {
@@ -118,9 +139,9 @@ export function pageForSlug(slug: string): ProductPage | null {
     : null;
 }
 
-/** Personal-lines products where the optional life-insurance checkbox is offered. */
+/** Home and auto flows, where the optional life-insurance checkbox is offered. */
 export function offersLifeAddOn(product: ProductCode): boolean {
-  return product !== "LIFE";
+  return product === "HOME_AUTO" || product === "AUTO" || product === "HOME";
 }
 
 /** Life milestones apply to life leads and to personal-lines leads that also asked about life. */
